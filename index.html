@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Grand Jeu des Collègues</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Collègues">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ff;--ink:#1a1b3a;--blue:#2f4bff;--red:#e8472b;--sun:#ffc93c;--ok:#1f9d55;--card:#fff;box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:20px;line-height:1.4}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:860px;margin:0 auto;padding:20px}
+h1{font-size:clamp(2.4rem,8vw,4.4rem);line-height:.95;margin:.2em 0;font-weight:800;letter-spacing:-.03em}
+h2{font-size:2rem;margin:.2em 0;font-weight:800}
+.screen{display:none}.screen.on{display:block}
+.btn{display:block;width:100%;min-height:64px;margin:12px 0;padding:14px 20px;border:3px solid var(--ink);border-radius:18px;background:var(--card);color:var(--ink);font:700 1.1rem inherit;font-family:inherit;text-align:left;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--blue);color:#fff}
+.btn.good{background:#c9f2d8}.btn.bad{background:#ffd3cb}
+.btn small{display:block;font-weight:400;opacity:.75}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{width:auto;min-height:48px;margin:0;padding:8px 16px}
+.pill{background:var(--sun);border:3px solid var(--ink);border-radius:99px;padding:4px 16px;font-weight:800}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px;margin:14px 0}
+.big{font-size:4.5rem;text-align:center;margin:0}
+.hand{font-size:5rem;background:none;border:0;cursor:pointer;display:block;margin:10px auto}
+.hand:active{transform:scale(.85) rotate(-10deg)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{aspect-ratio:1;border:3px solid var(--ink);border-radius:16px;background:var(--blue);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;padding:4px}
+.card.up{background:#fff;color:var(--ink);font-size:.8rem;font-weight:700}
+.card.done{background:#c9f2d8;color:var(--ink);font-size:.8rem;font-weight:700}
+.card img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.arena{position:relative;height:380px;background:#fff;border:3px solid var(--ink);border-radius:22px;overflow:hidden;touch-action:none}
+.tgt{position:absolute;font-size:3.4rem;width:70px;height:70px;line-height:70px;text-align:center;margin:-35px 0 0 -35px;transition:left .8s ease,top .8s ease}
+.tis{position:absolute;font-size:2rem;margin:-16px 0 0 -16px;pointer-events:none;animation:fly .4s ease-out}
+@keyframes fly{from{transform:translateY(160px) scale(2);opacity:.2}}
+.adv{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.door{aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;background:var(--red);color:#fff;font-size:2.2rem;font-weight:800;cursor:pointer;font-family:inherit}
+.door.seen{background:var(--sun);color:var(--ink)}
+.ph{aspect-ratio:4/3;border:3px dashed var(--ink);border-radius:16px;background:repeating-linear-gradient(45deg,#fff,#fff 12px,#e3e6ff 12px,#e3e6ff 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-weight:700}
+.ph span{font-size:3rem}
+.media{width:100%;border-radius:16px;border:3px solid var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(26,27,58,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.on{display:flex}.modal .box{max-width:620px;width:100%;max-height:92vh;overflow:auto;margin:0}
+.nick{font-size:2.6rem;font-weight:800;text-align:center;margin:.2em 0}
+.meter{height:26px;border:3px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff}
+.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .6s}
+.hint{opacity:.7;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}.row .btn{width:auto;margin:0;min-height:56px;flex-shrink:0}.num{font-size:3rem;font-weight:800;line-height:1}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ACCUEIL -->
+<section id="home" class="screen on">
+<p class="pill" style="display:inline-block">Réservé aux collègues ++</p>
+<h1>Le Grand Jeu des Collègues</h1>
+<p>Avant de commencer, la procédure officielle : une poignée de main.</p>
+<button class="hand" id="shake" aria-label="Serrer la main">🤝</button>
+<p id="shakeMsg" class="hint" style="text-align:center">Touche pour serrer. Sérieusement.</p>
+<div id="menu" style="display:none">
+  <button class="btn main" data-go="quiz">🎯 Le Quiz<small>Qui a dit quoi, et à propos de qui ?</small></button>
+  <button class="btn" data-go="mem">🃏 Le Memory<small>Retrouve les paires</small></button>
+  <button class="btn" data-go="cringe">😬 La Bataille du Cringe<small>Qui cringera le plus l'autre ?</small></button>
+  <button class="btn" data-go="aim">🤧 Le Concours de Visée<small>Lancer de mouchoirs, ton sport national</small></button>
+  <button class="btn" data-go="adv">🎄 Le Calendrier de l'Avent<small>24 portes, 24 surprises</small></button>
+  <button class="btn" data-go="cry">💧 Défi Première Larme<small>Des larmes au goût de sel</small></button>
+  <button class="btn" data-go="int">🎤 L'Interview<small>Réservé aux anciennes étudiantes en médecine</small></button>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button><span class="pill" id="qScore">0 pt</span></div>
+<h2 id="qQ"></h2><div id="qA"></div><div id="qEnd"></div>
+</section>
+
+<!-- MEMORY -->
+<section id="mem" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button><span class="pill" id="mCount">0 coups</span></div>
+<h2>Le Memory</h2>
+<div class="mem" id="mGrid"></div><div id="mEnd"></div>
+</section>
+
+<!-- CRINGE -->
+<section id="cringe" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button><span class="pill" id="cScore">Toi 0 – 0 Moi</span></div>
+<h2>La Bataille du Cringe</h2>
+<p>Trois manches. Chaque surnom a un score de cringe. Le plus cringe gagne la manche. Pas de pitié.</p>
+<div class="box"><div class="hint">Ton surnom pour moi</div><div class="nick" id="cMe">…</div><div class="meter"><i id="cMeB"></i></div></div>
+<div class="box"><div class="hint">Mon surnom pour toi</div><div class="nick" id="cYou">…</div><div class="meter"><i id="cYouB"></i></div></div>
+<button class="btn main" id="cGo">Lancer la manche</button><div id="cEnd"></div>
+</section>
+
+<!-- VISEE -->
+<section id="aim" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button><span class="pill" id="aScore">0 / 8</span></div>
+<h2>Le Concours de Visée</h2>
+<p>Touche l'écran pour lancer un mouchoir sur la cible. Huit lancers.</p>
+<div class="arena" id="arena"><div class="tgt" id="tgt">🗑️</div></div>
+<div id="aEnd"></div>
+</section>
+
+<!-- AVENT -->
+<section id="adv" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button><span class="pill" id="dCount">0 / 24</span></div>
+<h2>Le Calendrier de l'Avent</h2>
+<p class="hint">Chaque porte cache un souvenir.</p>
+<div class="adv" id="dGrid"></div>
+</section>
+
+<!-- LARMES -->
+<section id="cry" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button></div>
+<h2>Défi Première Larme</h2>
+<p>Le jeu du « je veux te voir pleurer ». Règle d'or : on ne force pas, on ne triche pas, et personne ne se laisse gagner.</p>
+<div class="box"><b>Le tableau des larmes</b>
+ <div class="row"><div>Larmes de la sorcière vues par le GOAT<br><span class="num" id="tS">0</span></div><button class="btn" onclick="addTear('s')">+1 confirmée</button></div>
+ <div class="row"><div>Larmes du GOAT vues par la sorcière<br><span class="num" id="tG">0</span></div><button class="btn" onclick="addTear('g')">+1 confirmée</button></div>
+ <p class="hint">Un témoin est exigé. Les deux joueurs sont prévenus.</p></div>
+<h2>Le Larmomètre</h2>
+<p>Choisis un film, le Larmomètre calcule le risque.</p>
+<div id="flBtns"></div>
+<div class="box"><div class="meter"><i id="flB"></i></div><p id="flV" class="hint">Aucun film sélectionné.</p></div>
+</section>
+
+<!-- INTERVIEW -->
+<section id="int" class="screen">
+<div class="top"><button class="btn back" data-go="home">Retour</button></div>
+<h2>L'Interview</h2>
+<p>Des années de médecine, ça mérite bien une interview. Question 1 sur 1 :</p>
+<div class="box"><b>« Vous avez fait des années de médecine. Comment gérez-vous ce succès ? »</b></div>
+<div id="iA"></div>
+</section>
+
+</main>
+
+<div class="modal" id="modal"><div class="box" id="mBox"></div></div>
+
+<script>
+/* ========= CONTENU À PERSONNALISER ========= */
+const QUIZ=[
+ {q:"Je claque la porte de ta voiture. Tu me demandes « C'est la voiture à ta mère ? ». Je te réponds quoi ?",a:["Je ne claque jamais des portes que des culs","Non, c'est une location","Ça ne te regarde pas","Et toi, c'est la voiture à ton père ?"],ok:3,fb:"Et ta réponse, à chaque fois : « Bah oui ». Parce que c'est la voiture de ton père."},
+ {q:"Quel cheval a déjà essayé de te manger le bras ?",a:["Facili","Éclair","Tonnerre","Bucéphale"],ok:1,fb:"Éclair. Festivité ne ferait jamais ça. Heuu je veux dire Facilitati-, fass- férocité heuu festoyer"},
+ {q:"Pourquoi Blue a-t-il l'air ridicule ?",a:["À cause de sa collerette","À cause de sa collerette","À cause de sa collerette","Il n'est pas ridicule (faux)"],ok:0,fb:"Trois bonnes réponses sur quatre. Il reste magnifique, ceci dit."},
+ {q:"Quel personnage je mets toujours sur l'écran de ta voiture ?",a:["Bart","Homer","Shrek","Bob l'éponge"],ok:1,fb:"Homer. Toujours Homer. Ça ne changera pas."},
+ {q:"Quel est ton vrai film préféré (même si tu dis « La vie est un long fleuve tranquille » pour faire genre) ?",a:["La vie est un long fleuve tranquille","Copains pour toujours","Rebelle","Coco"],ok:1,fb:"Weee copains pour toujourrrrs hihihihihhii"},
+ {q:"Les films « sérieux » que tu regardes avec ton frère sont…",a:["Des drames suédois","Des documentaires","Des trucs complètement goofy","Du Tarkovski"],ok:2,fb:"Toujours goofy. Le mot « sérieux » est utilisé de manière très libre."},
+ {q:"Qui repère le mansplaining à 200 mètres, mais jamais le womansplaining ?",a:["La sorcière (toi)","Le GOAT (moi)","Personne","Blue"],ok:0,fb:"Gna gna gna mansplaining, alors que t'en fais autant que moi, voire plus (oui, ce QCM est un défouloir)."},
+ {q:"Quelle est ta voiture de rêve (en attendant d'être ma chauffeuse perso dans la voiture de ton père) ?",a:["Porsche 911 Carrera 4S","Twingo","Fiat Multipla","Citroën Ami"],ok:0,fb:"Porsche 911 Carrera 4S. Chauffeuse en 911, ça aurait de la gueule."},
+ {q:"Quel groupe adores-tu (et que je trouve cringe) ?",a:["BTS","BTS","BTS","BTS"],ok:0,fb:"BTS. Toutes les réponses étaient bonnes."}
+];
+const NICKS=[["chatchat",95],["chouquette",80],["babe",55],["bébé",50],["mon petit chou à la crème",90],["ma puce",45],["mon lapin d'amour",85],["trésor",40],["boubou",70],["ma biche",60],["mon doudou en sucre",98]];
+const MEMORY=[ /* {l:"légende", src:"photos/xx.jpg"} : src vide = emoji de remplacement */
+ {l:"Blue",e:"🐱",src:"photos/blue.jpg"},
+ {l:"Facili",e:"🐴",src:"photos/facili.jpg"},
+ {l:"Voiture",e:"🚗",src:"photos/voiture.jpg"},
+ {l:"Balançoire",e:"🎠",src:"photos/chaussures.jpg"},
+ {l:"Wii",e:"🎮",src:"photos/wii.jpg"},
+ {l:"Nous deux",e:"💙",src:"photos/nous.jpg"}
+];
+
+const ADVENT=[ /* t: photo|video, src: chemin du fichier, cap: légende, ph: description du placeholder */
+ {t:"photo",e:"😎",src:"photos/badboy.jpg",ph:"La sorcière en mode bad boy dans la rue",cap:"Rebelle un jour, rebelle toujours, la rue la vrai ya ya"},
+ {t:"photo",e:"🥹",src:"photos/gosse.jpg",ph:"La sorcière gamine, trop mignonne",cap:"Déjà aussi dangereuse à cet âge."},
+ {t:"video",e:"🎡",src:"photos/balancoire.mp4",ph:"Vidéo : la sorcière se balance super fort",cap:"Altitude maximale atteinte."},
+ {t:"photo",e:"👻",src:"photos/possedee.jpg",ph:"La sorcière a l'air possédée",cap:"Aucun exorciste n'a été appelé."},
+ {t:"photo",e:"🍽️",src:"photos/manger.jpg",ph:"La sorcière en train de manger",cap:"On a mis beaucoup de temps à trouver des points communs hors nourriture qd mm"},
+ {t:"photo",e:"🚗",src:"photos/voiture.jpg",ph:"La sorcière recroquevillée dans sa voiture",cap:"La voiture à son père, officiellement."},
+ {t:"video",e:"🦔",src:"photos/herisson.mp4",ph:"Vidéo : le hérisson",cap:"Un hérisson s'est invité dans le calendrier. trop choupi"},
+ {t:"photo",e:"🐴",src:"photos/facili.jpg",ph:"La sorcière avec son cheval Facili",cap:"Festivité heu félicitation heu fassitation heu fassit- heu festoyer. Bref, Facili."},
+ {t:"photo",e:"👟",src:"photos/chaussures.jpg",ph:"Photo des chaussures qui couinent",cap:"Elles me manquent. Les chaussures, pas le bruit. Enfin si, le bruit aussi j'avoue"},
+ {t:"photo",e:"🏋️",src:"photos/sport.jpg",ph:"La sorcière fait du sport (je crois ?)",cap:"Le sport le vrai, ya ya"},
+ {t:"video",e:"🦞",src:"photos/crustace.mp4",ph:"Vidéo : le GOAT devant un crustacé géant (« bao baw mon bébé oh wow »)",cap:"Un moment de grande émotion."},
+ {t:"photo",e:"🔫",src:"photos/nerf.jpg",ph:"Le GOAT qui pointe la sorcière avec un Nerf",cap:"Je précise que tu ne sais toujours pas viser."},
+ {t:"photo",e:"🛵",src:"photos/scooter.jpg",ph:"La sorcière sur le scooter de l'arcade",cap:"Podium : première pour le style, dernière pour la vitesse"},
+ {t:"video",e:"🧽",src:"photos/vaisselle.mp4",ph:"Vidéo : la sorcière fait la vaisselle",cap:"La collection de corvées s'agrandit."},
+ {t:"photo",e:"🐱",src:"photos/blue.jpg",ph:"La sorcière avec Blue",cap:"AZULA"},
+ {t:"photo",e:"✨",src:"photos/belle.jpg",ph:"La sorcière, très belle",cap:"Là, pas de blague. Juste ça."},
+ {t:"video",e:"🧹",src:"photos/menage.mp4",ph:"Collection : les vidéos de la sorcière qui fait le ménage",cap:"Un travail d'archivage de longue haleine."},
+ {t:"photo",e:"🏊",src:"photos/natation.jpg",ph:"La sorcière à la natation",cap:"Des lunettes vraimeeeent"},
+ {t:"photo",e:"🕶️",src:"photos/lunettes.jpg",ph:"La sorcière avec des lunettes",cap:"Look validé."},
+ {t:"video",e:"🏖️",src:"photos/beforeplage.mov",ph:"Vidéo : juste avant la plage",cap:"Hem"},
+ {t:"video",e:"🌊",src:"photos/plage.mp4",ph:"Vidéo : la plage",cap:"Bah voila, bravo pour la planete"},
+ {t:"photo",e:"🛟",src:"photos/matela.jpg",ph:"La sorcière sur le matelas",cap:"ça fait meme la literie"},
+ {t:"photo",e:"🎮",src:"photos/wii.jpg",ph:"Le GOAT qui détruit la sorcière à la Wii",cap:"Sans pitié, sans te laisser gagner. Comme tu aimes."},
+ {t:"photo",e:"💙",src:"photos/nous.jpg",ph:"Nous deux",cap:"Collègues."}
+];
+const INTERVIEW=[
+ {t:"« Je reste humble. »"},
+ {t:"« Je me regarde dans la glace tous les soirs pour contempler ma supériorité face aux gueux qui ne font pas médecine (ces losers). »",ok:1},
+ {t:"« Je refuse de répondre, mais merci de l'avoir demandé. »"},
+ {t:"« J'ai eu beaucoup de chance. »"}
+];
+const WIN_MSG="Victoire à la loyale. Aucune manche offerte, tu le sais, je ne referai jamais l'erreur du bowling. 😇";
+
+/* ========= OUTILS ========= */
+const $=s=>document.querySelector(s), shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);if(id==='quiz')startQuiz();if(id==='mem')startMem();if(id==='cringe')startCringe();if(id==='aim')startAim();if(id==='adv')drawAdv();if(id==='cry')drawT()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function say(html){$('#mBox').innerHTML=html+'<button class="btn main" onclick="$(\'#modal\').classList.remove(\'on\')">Continuer</button>';$('#modal').classList.add('on')}
+
+/* ========= ACCUEIL ========= */
+let shakes=0;
+$('#shake').onclick=()=>{shakes++;const m=["Une poignée de main ferme. Professionnel.", "Encore ? On a déjà signé le contrat.", "Collègues, donc.", "Tu peux arrêter, c'est bon", "Arrête", "De steak", "Ça rime", "Il est 3h du mat", "I'm tired boss", "ARRÊTE JE TE DIS", "C'EST BON ON A PACTÉ", "ARREEEEEEEEEETE", "SAPRISTI", "ESPÈCE DE-", "Arrête ou je te vole ton nez.", "À 3", "1", "2", "2.5", "2.9", "Nan vraiment là", "Je vais pleurer", "Nan je déconne", "Bon allez maintenant", "C'est bon, t'as gagné", "Comme au bowling, t'es trop forte", "Blehehehe"];
+ $('#shakeMsg').textContent=m[Math.min(shakes-1,m.length-1)];$('#menu').style.display='block';if(navigator.vibrate)navigator.vibrate(30)};
+
+/* ========= QUIZ ========= */
+let qi,qs;
+function startQuiz(){qi=0;qs=0;$('#qEnd').innerHTML='';showQ()}
+function showQ(){
+ if(qi>=QUIZ.length){$('#qQ').textContent='Quiz terminé';$('#qA').innerHTML='';
+  $('#qEnd').innerHTML=`<div class="box"><p class="big">${qs>=QUIZ.length-1?'🏆':'🎖️'}</p><p style="text-align:center"><b>${qs} / ${QUIZ.length}</b></p><p>${WIN_MSG}</p></div><button class="btn main" data-go="home">Retour au menu</button>`;return}
+ const q=QUIZ[qi];$('#qQ').textContent=q.q;$('#qScore').textContent=qs+' pt'+(qs>1?'s':'');
+ $('#qA').innerHTML=q.a.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+ $('#qA').querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const good=i===q.ok;if(good)qs++;
+  $('#qA').querySelectorAll('.btn').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.ok)x.classList.add('good')});if(!good)b.classList.add('bad');
+  $('#qA').insertAdjacentHTML('beforeend',`<div class="box">${good?'✅':'❌'} ${q.fb}</div><button class="btn main" id="nx">Suite</button>`);
+  $('#nx').onclick=()=>{qi++;showQ()}})
+}
+
+/* ========= MEMORY ========= */
+let mFirst,mLock,mMoves,mFound;
+function face(c){return c.src?`<img src="${c.src}" alt="${c.l}">`:c.e+'<br>'+c.l}
+function startMem(){mFirst=null;mLock=false;mMoves=0;mFound=0;$('#mCount').textContent='0 coup';$('#mEnd').innerHTML='';
+ const deck=shuffle([...MEMORY,...MEMORY].map((c,i)=>({...c,id:i})));
+ $('#mGrid').innerHTML='';deck.forEach(c=>{const d=document.createElement('div');d.className='card';d.textContent='❓';d.onclick=()=>flip(d,c);$('#mGrid').appendChild(d)})}
+function flip(d,c){if(mLock||d.classList.contains('up')||d.classList.contains('done'))return;d.classList.add('up');d.innerHTML=face(c);
+ if(!mFirst){mFirst={d,c};return}
+ mMoves++;$('#mCount').textContent=mMoves+' coups';const f=mFirst;mFirst=null;
+ if(f.c.l===c.l){f.d.className=d.className='card done';mFound++;if(mFound===MEMORY.length)$('#mEnd').innerHTML=`<div class="box">🎉 Terminé en ${mMoves} coups. Pas mal pour quelqu'un qui ne sait pas viser.</div><button class="btn main" onclick="startMem()">Rejouer</button>`}
+ else{mLock=true;setTimeout(()=>{[f.d,d].forEach(x=>{x.className='card';x.textContent='❓'});mLock=false},900)}}
+
+/* ========= CRINGE ========= */
+let me,you,rounds;
+function startCringe(){me=you=rounds=0;$('#cScore').textContent='Toi 0 – 0 Moi';$('#cEnd').innerHTML='';$('#cGo').style.display='block';$('#cGo').textContent='Lancer la manche';$('#cMe').textContent=$('#cYou').textContent='…';$('#cMeB').style.width=$('#cYouB').style.width='0'}
+$('#cGo').onclick=()=>{const a=NICKS[Math.floor(Math.random()*NICKS.length)],b=NICKS[Math.floor(Math.random()*NICKS.length)];
+ const sa=Math.min(100,a[1]+Math.floor(Math.random()*15)),sb=Math.min(100,b[1]+Math.floor(Math.random()*15));
+ $('#cMe').textContent=a[0];$('#cYou').textContent=b[0];$('#cMeB').style.width=sa+'%';$('#cYouB').style.width=sb+'%';rounds++;
+ if(sa>sb)me++;else if(sb>sa)you++;$('#cScore').textContent=`Toi ${me} – ${you} Moi`;
+ if(rounds===3){$('#cGo').style.display='none';const r=me>you?'Tu gagnes. Je suis officiellement le plus cringe des deux.':you>me?'Mais frérot tu es cringe.':'Égalité. Aucune humiliation n\'est suffisante.';
+  $('#cEnd').innerHTML=`<div class="box">${r}</div><button class="btn main" onclick="startCringe()">Revanche</button>`}else $('#cGo').textContent='Manche suivante'};
+
+/* ========= VISEE ========= */
+let hits,thr,tx,ty,mover;
+function moveT(){const a=$('#arena');tx=50+Math.random()*(a.clientWidth-100);ty=50+Math.random()*(a.clientHeight-130);$('#tgt').style.left=tx+'px';$('#tgt').style.top=ty+'px'}
+function startAim(){hits=0;thr=0;$('#aEnd').innerHTML='';$('#aScore').textContent='0 / 8';moveT();clearInterval(mover);mover=setInterval(moveT,1400)}
+$('#arena').addEventListener('pointerdown',e=>{if(thr>=8)return;const r=$('#arena').getBoundingClientRect();
+ const ang=Math.random()*6.28,off=Math.random()*110;const x=e.clientX-r.left+Math.cos(ang)*off,y=e.clientY-r.top+Math.sin(ang)*off;
+ const t=document.createElement('div');t.className='tis';t.textContent='🤧';t.style.left=x+'px';t.style.top=y+'px';$('#arena').appendChild(t);
+ const tr=$('#tgt').getBoundingClientRect();const cx=tr.left+tr.width/2-r.left,cy=tr.top+tr.height/2-r.top;
+ if(Math.hypot(x-cx,y-cy)<42)hits++;thr++;$('#aScore').textContent=hits+' / 8';
+ if(thr===8){clearInterval(mover);const m=hits>=6?'Incroyable. Qui es-tu ?':hits>=3?'Honnête, pour toi.':hits>=1?'Un seul, mais un beau.':'Zéro. Le sol des mouchoirs est très propre à cause de toi.';
+  $('#aEnd').innerHTML=`<div class="box">${m}</div><button class="btn main" onclick="startAim()">Réessayer</button>`}});
+
+/* ========= AVENT ========= */
+const seen=new Set();let fin=false;
+function drawAdv(){$('#dCount').textContent=seen.size+' / '+ADVENT.length;
+ $('#dGrid').innerHTML=ADVENT.map((x,i)=>`<button class="door ${seen.has(i)?'seen':''}" data-d="${i}">${i+1}</button>`).join('');
+ $('#dGrid').querySelectorAll('.door').forEach(b=>b.onclick=()=>openDoor(+b.dataset.d))}
+function openDoor(i){seen.add(i);const x=ADVENT[i];let m;
+ if(x.src)m=x.t==='video'?`<video class="media" src="${x.src}" controls playsinline></video>`:`<img class="media" src="${x.src}" alt="">`;
+ else m=`<div class="ph"><span>${x.e}</span>${x.t==='video'?'🎬 ':'📷 '}${x.ph}</div>`;
+ say(`<h2>Porte ${i+1}</h2>${m}<p>${x.cap}</p>`);drawAdv();
+ if(seen.size===ADVENT.length&&!fin){fin=true;setTimeout(()=>say('<p class="big">🎁</p><h2>Calendrier terminé</h2><p>Toutes les portes sont ouvertes. Il en reste beaucoup d\'autres à ouvrir ensemble collègue <3 </p>'),400)}}
+
+/* ========= INTERVIEW ========= */
+$('#iA').innerHTML=shuffle(INTERVIEW).map(x=>`<button class="btn" data-ok="${x.ok?1:0}">${x.t}</button>`).join('');
+$('#iA').querySelectorAll('.btn').forEach(b=>b.onclick=()=>say(b.dataset.ok==='1'
+ ?'<p class="big">🎙️</p><h2>Réponse parfaite.</h2><p>Vous méritez effectivement une interview.</p>'
+ :'<p class="big">🙅</p><h2>Réponse refusée.</h2><p>Trop de modestie. Une ancienne étudiante en médecine ne dit pas ça. Réessayez.</p>'));
+
+/* ========= LARMES ========= */
+const T={s:1,g:0};
+try{const r=JSON.parse(localStorage.getItem('tears'));if(r)Object.assign(T,r)}catch(e){}
+function drawT(){$('#tS').textContent=T.s;$('#tG').textContent=T.g}
+function addTear(k){T[k]++;try{localStorage.setItem('tears',JSON.stringify(T))}catch(e){}drawT();
+ say(k==='s'?'<p class="big">💧</p><h2>Larme de la sorcière confirmée</h2><p>Un témoin, une larme. Le GOAT note tout.</p>':'<p class="big">💧</p><h2>Larme du GOAT confirmée ?!</h2><p>Événement historique. À vérifier auprès du témoin.</p>')}
+const FILMS=[["Coco",100,"Alerte rouge. Les mouchoirs sont sortis avant le générique d'ouverture."],["Là-haut",98,"Les dix premières minutes suffisent. Tu le sais."],["Le Roi Lion",90,"Une scène, un nuage de poussière, un mouchoir de plus."],["Vice-versa",85,"Pleurer devant un film sur les émotions, c'est très logique."],["Copains pour toujours",15,"Rires garantis. Larmes : uniquement de rire."]];
+$('#flBtns').innerHTML=FILMS.map((f,i)=>`<button class="btn" data-f="${i}">${f[0]}</button>`).join('');
+$('#flBtns').querySelectorAll('.btn').forEach(b=>b.onclick=()=>{const f=FILMS[+b.dataset.f];$('#flB').style.width=f[1]+'%';$('#flV').textContent=f[1]+' % : '+f[2]});
+</script>
+</body>
+</html>
