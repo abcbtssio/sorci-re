@@ -266,7 +266,7 @@ function drawAdv(){$('#dCount').textContent=seen.size+' / '+ADVENT.length;
  $('#dGrid').innerHTML=ADVENT.map((x,i)=>`<button class="door ${seen.has(i)?'seen':''}" data-d="${i}">${i+1}</button>`).join('');
  $('#dGrid').querySelectorAll('.door').forEach(b=>b.onclick=()=>openDoor(+b.dataset.d))}
 function openDoor(i){seen.add(i);const x=ADVENT[i];let m;
- if(x.src)m=x.t==='video'?`<video class="media" src="${x.src}" controls playsinline></video>`:`<img class="media" src="${x.src}" alt="">`;
+ if(x.src)m=x.t==='video'?`<video class="media" src="${CACHE[x.src]||x.src}" controls playsinline></video>`:`<img class="media" src="${x.src}" alt="">`;
  else m=`<div class="ph"><span>${x.e}</span>${x.t==='video'?'🎬 ':'📷 '}${x.ph}</div>`;
  say(`<h2>Porte ${i+1}</h2>${m}<p>${x.cap}</p>`);drawAdv();
  if(seen.size===ADVENT.length&&!fin){fin=true;setTimeout(()=>say('<p class="big">🎁</p><h2>Calendrier terminé</h2><p>Toutes les portes sont ouvertes. Il en reste beaucoup d\'autres à ouvrir ensemble collègue <3 </p>'),400)}}
@@ -276,6 +276,16 @@ $('#iA').innerHTML=shuffle(INTERVIEW).map(x=>`<button class="btn" data-ok="${x.o
 $('#iA').querySelectorAll('.btn').forEach(b=>b.onclick=()=>say(b.dataset.ok==='1'
  ?'<p class="big">🎙️</p><h2>Réponse parfaite.</h2><p>Vous méritez effectivement une interview.</p>'
  :'<p class="big">🙅</p><h2>Réponse refusée.</h2><p>Trop de modestie. Une ancienne étudiante en médecine ne dit pas ça. Réessayez.</p>'));
+
+/* ========= PRÉCHARGEMENT ========= */
+const CACHE={};
+async function preload(){
+ const list=[...new Set([...MEMORY.map(x=>x.src),...ADVENT.map(x=>x.src)])].filter(Boolean);
+ const isVid=u=>/\.(mp4|mov)$/i.test(u);
+ await Promise.all(list.filter(u=>!isVid(u)).map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u})));
+ for(const u of list.filter(isVid)){try{const r=await fetch(u);if(r.ok)CACHE[u]=URL.createObjectURL(await r.blob())}catch(e){}}
+}
+window.addEventListener('load',preload);
 
 /* ========= LARMES ========= */
 const T={s:1,g:0};
